@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "To Do" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="To Do">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+
+    <style>
+      /* Tailwind's preflight resets margin to 0 on every element, which kills the
+         browser's default `margin: auto` that centers a modal dialog. Restore it. */
+      #confirm-dialog { margin: auto; }
+      #confirm-dialog::backdrop { background: rgb(17 24 39 / 0.55); }
+      #confirm-dialog[open] { animation: confirm-pop 0.15s ease-out; }
+      @keyframes confirm-pop {
+        from { opacity: 0; transform: translateY(8px) scale(0.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+    </style>
+  </head>
+
+  <body>
+    <% if authenticated? %>
+      <nav class="max-w-6xl mx-auto px-4 pt-5">
+        <div class="bg-white rounded-xl shadow px-4 py-2 flex items-center justify-end">
+          <%= button_to "Log out", session_path, method: :delete,
+              data: {
+                controller: "confirm",
+                action: "click->confirm#ask",
+                confirm_title_value: "Log out?",
+                confirm_message_value: "You'll be signed out of your account and will need to sign in again to see your tasks.",
+                confirm_confirm_label_value: "Log out"
+              },
+              class: "text-sm bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg cursor-pointer" %>
+        </div>
+      </nav>
+    <% end %>
+
+    <main>
+      <%= yield %>
+    </main>
+
+    <dialog id="confirm-dialog" aria-labelledby="confirm-title"
+            class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl bg-white p-6 shadow-2xl text-left">
+      <h2 id="confirm-title" data-confirm-title class="text-base font-semibold text-gray-900">Are you sure?</h2>
+      <p data-confirm-message class="mt-2 text-sm text-gray-600"></p>
+
+      <div class="mt-6 flex justify-end gap-2">
+        <button type="button" data-confirm-cancel autofocus
+                class="text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded-lg cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" data-confirm-confirm
+                class="text-sm font-medium text-white bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg cursor-pointer">
+          Confirm
+        </button>
+      </div>
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,40 @@
+<div class="min-h-screen flex items-center justify-center bg-gray-100 p-4">
+  <div class="w-full max-w-md bg-white rounded-xl shadow p-6 space-y-4">
+    <h1 class="text-2xl font-bold text-gray-800 text-center">Sign up</h1>
+
+    <% if @user.errors.any? %>
+      <div class="text-sm text-red-600 bg-red-50 p-2 rounded space-y-1">
+        <% @user.errors.full_messages.each do |message| %>
+          <p><%= message %></p>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%= form_with model: @user, url: user_path, class: "space-y-4" do |form| %>
+      <div>
+        <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username",
+            placeholder: "Enter your email address",
+            class: "w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+      </div>
+
+      <div>
+        <%= form.password_field :password, required: true, autocomplete: "new-password", maxlength: 72,
+            placeholder: "Enter a password",
+            class: "w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+      </div>
+
+      <div>
+        <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", maxlength: 72,
+            placeholder: "Confirm your password",
+            class: "w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" %>
+      </div>
+
+      <%= form.submit "Sign up",
+          class: "w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg cursor-pointer" %>
+    <% end %>
+
+    <div class="text-center text-sm">
+      <%= link_to "Already have an account? Sign in", new_session_path, class: "text-blue-600 hover:underline" %>
+    </div>
+  </div>
+</div>
